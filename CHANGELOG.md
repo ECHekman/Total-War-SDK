@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.0
+
+- **Get Started with Total War Modding** walkthrough (Help → Welcome): create a
+  project, debug it in the game, browse the database, set up Lua IntelliSense
+  and check the mod.
+- **TotalWar: Report a Problem…** opens the bug form on GitHub with the
+  extension, VS Code, game and schema versions filled in.
+- Error messages have a **Show Log** button, and the `Total War Modding Tools`
+  output is a log with levels and timestamps (errors include their stack).
+- The extension no longer starts in every window: it starts in folders with a
+  `pack` folder, when a Lua file opens, and for its commands, editors, debug
+  sessions and the `totalwar:/` file system. The Game Database view loads the
+  game's packs when it is first shown instead of at startup.
+
 ## 0.0.1
 
 The first release of **Total War Modding Tools**, the successor to the TW Lua

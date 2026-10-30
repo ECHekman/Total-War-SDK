@@ -18,7 +18,11 @@ against the game, and pack and launch it, all from one extension.
 Before every launch the project's `totalwar-pack` task packs your mod and installs it.
 The debug session then installs the debugger mod and lists it in the
 project's mod list file, so there is nothing else to set up. The project's
-README explains the rest.
+README explains the rest, and the **Get Started with Total War Modding**
+walkthrough (Help → Welcome) goes through the main features.
+
+Something not working? **TotalWar: Report a Problem…** opens a bug report on
+GitHub with your versions filled in.
 
 ## Features
 

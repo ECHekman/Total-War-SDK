@@ -1,7 +1,7 @@
 {
 	"name": "total-war-modding-tools",
 	"displayName": "Total War Modding Tools",
-	"version": "0.0.1",
+	"version": "0.1.0",
 	"publisher": "Fietspompje",
 	"icon": "images/icon.png",
 	"description": "Make Total War: WARHAMMER III mods in VS Code: Lua debugger, DB and loc table editors, game database browser, mod checks, Lua IntelliSense and pack tools. Unofficial.",
@@ -22,7 +22,11 @@
 		"Total War",
 		"Warhammer",
 		"Warhammer 3",
+		"Warhammer III",
+		"TWW3",
 		"modding",
+		"mod tools",
+		"debugger",
 		"rpfm",
 		"pack"
 	],
@@ -37,6 +41,7 @@
 		"url": "https://github.com/ECHekman/Total-War-SDK/issues"
 	},
 	"homepage": "https://github.com/ECHekman/Total-War-SDK#readme",
+	"qna": "https://github.com/ECHekman/Total-War-SDK/discussions",
 	"engines": {
 		"vscode": "^1.90.0"
 	},
@@ -45,7 +50,8 @@
 		"onDebugResolve:totalwar-lua",
 		"onDebugDynamicConfigurations:totalwar-lua",
 		"onFileSystem:totalwar",
-		"onStartupFinished",
+		"workspaceContains:pack",
+		"onLanguage:lua",
 		"onCommand:totalwar.pickSaveGame",
 		"onCommand:totalwar.createModProject",
 		"onCommand:totalwar.createProjectFromPack",
@@ -250,6 +256,77 @@
 				"title": "Stop Profiler and Show Results",
 				"category": "TotalWar",
 				"icon": "$(debug-stop)"
+			},
+			{
+				"command": "totalwar.reportIssue",
+				"title": "Report a Problem…",
+				"category": "TotalWar"
+			}
+		],
+		"walkthroughs": [
+			{
+				"id": "totalwar.gettingStarted",
+				"title": "Get Started with Total War Modding",
+				"description": "Make a WARHAMMER III mod, debug its scripts in the running game and edit the game database.",
+				"steps": [
+					{
+						"id": "createProject",
+						"title": "Create a mod project",
+						"description": "An example campaign mod with launch configurations and a pack task, for the game install Steam reports.\n[Create Mod Project](command:totalwar.createModProject)\nAlready have a mod as a .pack? [Create Project from Pack](command:totalwar.createProjectFromPack)",
+						"media": {
+							"markdown": "media/walkthrough/createProject.md"
+						},
+						"completionEvents": [
+							"onCommand:totalwar.createModProject",
+							"onCommand:totalwar.createProjectFromPack"
+						]
+					},
+					{
+						"id": "debug",
+						"title": "Debug the mod in the game",
+						"description": "Set a breakpoint in the mod's script, then start **Launch into a save** from Run and Debug. The mod is packed and installed first.\n[Open Run and Debug](command:workbench.view.debug)",
+						"media": {
+							"markdown": "media/walkthrough/debug.md"
+						},
+						"completionEvents": [
+							"onDebug"
+						]
+					},
+					{
+						"id": "database",
+						"title": "Browse the game database",
+						"description": "The DB tables as your mod list has them. Copy a unit or building into the mod under a new key.\n[Open DB Table](command:totalwar.openDbTable)\n[Copy Game Entity into the Mod](command:totalwar.cloneEntity)",
+						"media": {
+							"markdown": "media/walkthrough/database.md"
+						},
+						"completionEvents": [
+							"onCommand:totalwar.openDbTable",
+							"onCommand:totalwar.cloneEntity"
+						]
+					},
+					{
+						"id": "intellisense",
+						"title": "Set up Lua IntelliSense",
+						"description": "Completion and documentation for cm, core and the game's other script functions, through the Lua extension.\n[Set Up Lua IntelliSense](command:totalwar.configureLuaLanguageServer)",
+						"media": {
+							"markdown": "media/walkthrough/intellisense.md"
+						},
+						"completionEvents": [
+							"onCommand:totalwar.configureLuaLanguageServer"
+						]
+					},
+					{
+						"id": "check",
+						"title": "Check the mod",
+						"description": "Outdated table versions, broken references, repeated keys and missing loc text, in the Problems view.\n[Check Mod](command:totalwar.checkMod)",
+						"media": {
+							"markdown": "media/walkthrough/check.md"
+						},
+						"completionEvents": [
+							"onCommand:totalwar.checkMod"
+						]
+					}
+				]
 			}
 		],
 		"views": {

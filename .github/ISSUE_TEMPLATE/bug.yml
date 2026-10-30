@@ -1,0 +1,65 @@
+name: Bug report
+description: Something in the extension does not work as described.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **TotalWar: Report a Problem…** in VS Code opens this form with the versions filled in.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Lua debugger
+        - Runtime tools (Campaign view, event monitor, profiler, run in game)
+        - Virtual source files
+        - DB / loc editors or Game Database view
+        - Mod checks
+        - Lua IntelliSense
+        - Binary files as JSON / asset paths
+        - Packing, dependencies, project creation
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: extension-version
+    attributes:
+      label: Extension version
+    validations:
+      required: true
+  - type: input
+    id: vscode-version
+    attributes:
+      label: VS Code version
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+  - type: input
+    id: game
+    attributes:
+      label: Game
+      description: The `totalwar.game` setting, and the game's patch if you know it.
+  - type: input
+    id: schema
+    attributes:
+      label: DB schema
+  - type: textarea
+    id: mods
+    attributes:
+      label: Mod list
+      description: The mods enabled besides yours, if they matter.
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Lines from the "Total War Modding Tools" output and, for the debugger, the Debug Console (launch option `"trace": true` logs more).
+      render: text

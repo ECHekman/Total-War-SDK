@@ -16,12 +16,14 @@ import type { ClonePlan } from './db/cloneEntity';
 import { DbTreeProvider, tableOf } from './db/DbTreeProvider';
 import { DEBUG_TYPE, gameKeyFor, TwDebugConfigurationProvider } from './debugConfig';
 import { installDebuggerMod, prepareDebuggerMod } from './installMod';
+import { createLog, reportError } from './log';
 import { copyToMod } from './modProject';
 import { isModWorkspace, LuaApiService, offerLuaSetup } from './lua/luaLanguage';
 import { DbKeyLinkProvider, TwLuaCompletionProvider } from './lua/luaProviders';
 import { GameTools } from './runtime/gameTools';
 import { PACK_TASK_TYPE, PackTaskProvider } from './PackTaskProvider';
 import { createProjectFromPack, importPack } from './packCommands';
+import { reportIssue } from './reportIssue';
 import { createModProject, pickSaveGame } from './projectCommands';
 import { LiveSourceFS, VIRTUAL_ROOT } from './SourceFileSystemProvider';
 import { VIRTUAL_SCHEME } from './adapter/pathMapper';
@@ -42,7 +44,8 @@ export interface TwLuaDebuggerApi {
 }
 
 export function activate(context: vscode.ExtensionContext): TwLuaDebuggerApi {
-	const log = vscode.window.createOutputChannel('Total War Modding Tools');
+	const log = createLog();
+	const showError = (e: unknown) => reportError(log, e);
 	const sources = new LiveSourceFS(context.workspaceState, log);
 	const db = new DbService(sources, () => ({
 		setting: vscode.workspace.getConfiguration('totalwar').get<string>('dbSchemaPath') || undefined,
@@ -121,10 +124,10 @@ export function activate(context: vscode.ExtensionContext): TwLuaDebuggerApi {
 		vscode.commands.registerCommand('totalwar.openDecoded', (target?: vscode.Uri) => {
 			const uri = target ?? vscode.window.tabGroups.activeTabGroup.activeTab?.input;
 			const source = uri instanceof vscode.Uri ? uri : uri instanceof vscode.TabInputCustom || uri instanceof vscode.TabInputText ? uri.uri : undefined;
-			return source && openDecoded(decoded, source).then(undefined, (e: Error) => vscode.window.showErrorMessage(e.message));
+			return source && openDecoded(decoded, source).then(undefined, showError);
 		}),
 		vscode.commands.registerCommand('totalwar.copyToMod', (target?: vscode.Uri) => copyToMod(sources, db, target).catch(
-			(e: Error) => vscode.window.showErrorMessage(e.message))),
+			showError)),
 		vscode.workspace.onDidChangeConfiguration((e) => {
 			if (e.affectsConfiguration('totalwar.virtualFiles.exclude')) {
 				sources.refilter().then(
@@ -135,7 +138,7 @@ export function activate(context: vscode.ExtensionContext): TwLuaDebuggerApi {
 		}),
 		vscode.commands.registerCommand('totalwar.reloadSourceFiles', () => sources.reload().then(
 			() => vscode.window.showInformationMessage('Virtual TW source files reloaded.'),
-			(e: Error) => vscode.window.showErrorMessage(e.message))),
+			showError)),
 		db,
 		dbTree,
 		...registerDbCommands(db, dbTree, log, context.extensionUri),
@@ -144,9 +147,9 @@ export function activate(context: vscode.ExtensionContext): TwLuaDebuggerApi {
 			supportsMultipleEditorsPerDocument: false,
 		}),
 		vscode.commands.registerCommand('totalwar.newLocFile', (target?: vscode.Uri) => newLocFile(db, target).catch(
-			(e: Error) => vscode.window.showErrorMessage(e.message))),
+			showError)),
 		vscode.commands.registerCommand('totalwar.newDbTable', (target?: vscode.Uri) => newDbTable(db, target).catch(
-			(e: Error) => vscode.window.showErrorMessage(e.message))),
+			showError)),
 		luaApi,
 		modDiagnostics,
 		new GameTools(db, context.extensionUri),
@@ -157,7 +160,7 @@ export function activate(context: vscode.ExtensionContext): TwLuaDebuggerApi {
 				void vscode.commands.executeCommand('workbench.actions.view.problems');
 				void vscode.window.showInformationMessage(n ? `${n} problem(s) in the mod's DB tables, loc files and asset paths.` : 'No problems found in the mod\'s DB tables, loc files and asset paths.');
 			},
-			(e: Error) => vscode.window.showErrorMessage(e.message))),
+			showError)),
 		vscode.commands.registerCommand('totalwar.showModConflicts', () => vscode.window.withProgress(
 			{ location: vscode.ProgressLocation.Notification, title: 'Comparing the mods in the mod list' },
 			(progress) => modConflictReport(sources, db, (message) => progress.report({ message }))).then(
@@ -165,10 +168,10 @@ export function activate(context: vscode.ExtensionContext): TwLuaDebuggerApi {
 				const doc = await vscode.workspace.openTextDocument({ language: 'markdown', content: markdown });
 				await vscode.commands.executeCommand('markdown.showPreview', doc.uri);
 			},
-			(e: Error) => vscode.window.showErrorMessage(e.message))),
+			showError)),
 		vscode.commands.registerCommand('totalwar.cloneEntity', (table?: unknown, key?: unknown) => cloneEntityCommand(db,
 			typeof table === 'string' ? table : tableOf(table), typeof key === 'string' ? key : undefined).catch(
-			(e: Error) => vscode.window.showErrorMessage(e.message))),
+			showError)),
 		vscode.commands.registerCommand('totalwar.migrateDbTable', async (target?: vscode.Uri) => {
 			const tab = vscode.window.tabGroups.activeTabGroup.activeTab?.input;
 			const uri = target ?? (tab instanceof vscode.TabInputCustom ? tab.uri : vscode.window.activeTextEditor?.document.uri);
@@ -179,19 +182,20 @@ export function activate(context: vscode.ExtensionContext): TwLuaDebuggerApi {
 			try {
 				void vscode.window.showInformationMessage(await migrateModTable(db, uri));
 			} catch (e) {
-				void vscode.window.showErrorMessage((e as Error).message);
+				showError(e);
 			}
 		}),
 		vscode.commands.registerCommand('totalwar.configureLuaLanguageServer', () => luaApi.configure().catch(
-			(e: Error) => vscode.window.showErrorMessage(e.message))),
+			showError)),
 		vscode.languages.registerCompletionItemProvider({ language: 'lua' }, new TwLuaCompletionProvider(db, () => luaApi.events), '"', "'"),
 		vscode.languages.registerDocumentLinkProvider({ language: 'lua', scheme: 'file' }, new DbKeyLinkProvider(db)),
 		vscode.commands.registerCommand('totalwar.installDebuggerMod', () => installDebuggerMod(context)),
 		vscode.commands.registerCommand('totalwar.createModProject', () => createModProject(context)),
 		vscode.commands.registerCommand('totalwar.createProjectFromPack', (target?: vscode.Uri) => createProjectFromPack(context, db, target)),
 		vscode.commands.registerCommand('totalwar.importPack', (target?: vscode.Uri) => importPack(db, target).catch(
-			(e: Error) => vscode.window.showErrorMessage(e.message))),
+			showError)),
 		vscode.commands.registerCommand('totalwar.pickSaveGame', () => pickSaveGame()),
+		vscode.commands.registerCommand('totalwar.reportIssue', () => reportIssue(context, db, log).catch(showError)),
 	);
 
 	void offerLuaSetup(context.workspaceState, luaApi);
@@ -202,10 +206,14 @@ export function activate(context: vscode.ExtensionContext): TwLuaDebuggerApi {
 }
 
 /** The "Game Database" view, grid and hover. */
-function registerDbCommands(db: DbService, tree: DbTreeProvider, log: vscode.OutputChannel, extensionUri: vscode.Uri): vscode.Disposable[] {
+function registerDbCommands(db: DbService, tree: DbTreeProvider, log: vscode.LogOutputChannel, extensionUri: vscode.Uri): vscode.Disposable[] {
 	const view = vscode.window.createTreeView('totalwar.dbView', { treeDataProvider: tree });
-	// Status line above the tree: what is loaded, or why nothing is.
+	// Status line above the tree: what is loaded, or why nothing is. Only while
+	// the view is visible: describing loads the game's packs.
 	const showStatus = () => {
+		if (!view.visible) {
+			return;
+		}
 		view.message = 'Loading the DB tables…';
 		db.describe().then(
 			(d) => (view.message = d),
@@ -215,18 +223,19 @@ function registerDbCommands(db: DbService, tree: DbTreeProvider, log: vscode.Out
 			});
 	};
 	showStatus();
-	const showError = (e: Error) => void vscode.window.showErrorMessage(e.message);
+	const showError = (e: unknown) => reportError(log, e);
 	const pickTable = async (): Promise<string | undefined> => {
 		try {
 			return await vscode.window.showQuickPick(db.tables(), { placeHolder: 'DB table to open' });
 		} catch (e) {
-			showError(e as Error);
+			showError(e);
 			return undefined;
 		}
 	};
 	return [
 		view,
 		db.onDidChange(showStatus),
+		view.onDidChangeVisibility(showStatus),
 		vscode.languages.registerHoverProvider({ language: 'lua' }, new DbHoverProvider(db)),
 		vscode.commands.registerCommand('totalwar.openDbTable', async (arg?: unknown, key?: string) => {
 			const table = typeof arg === 'string' ? arg : tableOf(arg) ?? await pickTable();
