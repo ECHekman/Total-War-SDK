@@ -1,13 +1,27 @@
 # Create a mod project
 
-**TotalWar: Create Mod Project…** asks for a mod name and a folder, finds
-WARHAMMER III through Steam, and writes:
+- **TotalWar: Create Mod Project…** starts a new mod from a small example
+  campaign script.
+- **TotalWar: Create Project from Pack…** starts from a mod you have as a
+  `.pack`, with the pack's files instead of the example script.
 
-- `pack/script/campaign/mod/<mod>.lua`: an example campaign script;
-- `.vscode/launch.json`: **Launch Total War** and **Launch into a save**;
+Both ask for a mod name and a folder, find WARHAMMER III
+through Steam, and write:
+
+- `pack/`: the mod's files, at the paths they get in the `.pack`. The example
+  script is `pack/script/campaign/mod/<mod>.lua`;
+- `.vscode/launch.json`: **Launch into a save**, **Launch to the main menu**
+  and **Attach to the running game**;
 - `.vscode/tasks.json`: the `totalwar-pack` task that packs `pack/` and
   installs the mod before every launch;
-- `<mod>.code-workspace`: your project next to the game's files
-  (**Virtual TW Source Files**).
+- `<mod>.code-workspace`: the workspace to open.
 
-Open the workspace file when it asks, so the game's scripts show in the Explorer.
+## Open the workspace
+
+Click **Open** when it asks. This opens `<mod>.code-workspace`, which shows
+two folders in the Explorer: your project, and **Virtual TW Source Files**
+with the game's own files (read-only).
+
+Later, open the project with **File → Open Workspace from File…** (or
+**File → Open Recent**), not **Open Folder**, or the game's files are missing
+from the Explorer.

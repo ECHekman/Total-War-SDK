@@ -4,22 +4,94 @@ Make **Total War: WARHAMMER III** mods in Visual Studio Code. Debug the game's
 Lua scripts while it runs, browse and edit the game database, check your mod
 against the game, and pack and launch it, all from one extension.
 
-> An unofficial community tool. Not affiliated with or endorsed by Creative
-> Assembly or SEGA. Total War and WARHAMMER are trademarks of their owners.
-
 ## Quick start
 
-1. Run **TotalWar: Create Mod Project…** from the Command Palette. It creates a
-   small example campaign mod, finds your game through Steam, and opens the
-   project.
-2. Open `pack/script/campaign/mod/<your mod>.lua` and set a breakpoint in `on_heartbeat`.
-3. Run and Debug (Ctrl+Shift+D) → **Launch into a save** → F5, and pick a save.
+You need WARHAMMER III installed through Steam and at least one campaign save.
 
-Before every launch the project's `totalwar-pack` task packs your mod and installs it.
-The debug session then installs the debugger mod and lists it in the
-project's mod list file, so there is nothing else to set up. The project's
-README explains the rest, and the **Get Started with Total War Modding**
-walkthrough (Help → Welcome) goes through the main features.
+### 1. Create a project
+
+Run one of these from the Command Palette (Ctrl+Shift+P):
+
+- **TotalWar: Create Mod Project…** starts a new mod from a small example
+  campaign script.
+- **TotalWar: Create Project from Pack…** starts from a mod you already have
+  as a `.pack` (yours, or one to learn from), with the pack's files instead of
+  the example script. It is also in the Explorer's context menu of `.pack` files.
+
+Both ask for a mod name (letters, digits and underscores; it is also the name
+of the `.pack`) and a folder to create the project in. They find
+the game through Steam, or ask for `Warhammer3.exe` if they can't. The project
+has:
+
+| | |
+|---|---|
+| `pack/` | The mod's files, laid out as they are in the pack. The example script is `pack/script/campaign/mod/<mod>.lua`. |
+| `<mod>.code-workspace` | The workspace to open (see below). |
+| `.vscode/launch.json` | **Launch into a save**, **Launch to the main menu** and **Attach to the running game**. |
+| `.vscode/tasks.json` | The `totalwar-pack` task that packs `pack/` and installs the mod before every launch. |
+| `README.md` | What the files are and things to try. |
+
+The steps below use the example script. For a project made from a pack, set
+your breakpoint in one of the mod's own scripts instead.
+
+### 2. Open the workspace
+
+When the project is created, click **Open** (or **Open in New Window**). This
+opens `<mod>.code-workspace`, not just the folder. The workspace has two
+folders in the Explorer:
+
+- **`<mod>`**, your project;
+- **Virtual TW Source Files**, every file in the game's packs and your mod
+  list's mods, read-only. Here you can read the game's own scripts and copy
+  files into your mod.
+
+To open the project again later, use **File → Open Workspace from File…** and
+pick `<mod>.code-workspace`, or pick it from **File → Open Recent**. If you open
+the folder with **File → Open Folder…** instead, debugging still works, but the
+game's files aren't in the Explorer.
+
+### 3. Set a breakpoint
+
+Open `pack/script/campaign/mod/<mod>.lua`. The example script:
+
+- registers `on_turn_start`, which runs when your turn starts;
+- registers `on_heartbeat`, which runs every 10 seconds of real time while the
+  campaign map is open. That makes it the easiest place to try the debugger,
+  because you don't have to do anything in the game to reach it.
+
+Click left of the line number on `heartbeats = heartbeats + 1` to set a breakpoint.
+
+### 4. Start the game
+
+Open Run and Debug (Ctrl+Shift+D), pick **Launch into a save** and press F5.
+Then pick a campaign save, newest first. This is what happens:
+
+1. The `totalwar-pack` task packs `pack/` into `out/<mod>.pack` and copies it
+   into the game's `data` folder.
+2. The debug session installs the debugger mod (`tw_lua_debugger.pack`).
+3. The game starts with a mod list of its own, `<mod>_mods.txt`, which lists
+   only your mod and the debugger, and loads the save. Your `used_mods.txt`
+   and the official launcher are not used.
+
+About 10 seconds after the campaign map shows up, the game stops at your
+breakpoint.
+
+### 5. Look around
+
+- **Variables** shows the script's locals and upvalues, such as `heartbeats`. Hover a variable in the editor to see its value.
+- **Call Stack** shows how the game got to `on_heartbeat`. Click a frame to see
+  the game's own script that called it.
+- F10 steps over a line, F11 steps into a function, F5 continues.
+- In the Debug Console (Ctrl+Shift+Y), type Lua to run it in the game, for
+  example `cm:model():turn_number()` or `faction_stats`. Type `cm:` to see
+  completions.
+
+Stop debugging (Shift+F5) to close the game. Edit the script, press F5 again,
+and the mod is packed again with your change.
+
+The project's README has more to try. The **Get Started with Total War
+Modding** walkthrough (Help → Welcome) goes through the database editor, mod
+checks and IntelliSense.
 
 Something not working? **TotalWar: Report a Problem…** opens a bug report on
 GitHub with your versions filled in.
@@ -45,11 +117,7 @@ GitHub with your versions filled in.
 
 ### Runtime tools (while a debug session is connected)
 - **Campaign** view in Run and Debug shows the factions, their characters and
-  regions, live from the game. Right-click to:
-  - add money;
-  - apply an effect bundle;
-  - give a region to another faction;
-  - add levels to, teleport or kill a character.
+  regions, live from the game.
 - **TotalWar: Start/Stop Event Monitor** lists the script events the game fires,
   with their faction, character, region and so on, in the `TW Script Events`
   output. `totalwar.eventMonitor.exclude` leaves out noisy events.
