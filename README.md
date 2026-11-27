@@ -58,6 +58,7 @@ regressions.
   also did not return what the docs describe when called from the debuggee:
   `find` returned nothing and `sub` returned its last argument.)
 - **`os.time()` does not advance**; `os.clock()` does. Use `os.clock` for timeouts.
+- **`math.huge` is nil.** Use `1 / 0` for infinity.
 - **Mod priority is the mod list order, first line wins.** When two mods
   contain the same file, the mod listed first in the mod list file wins (tested
   with four packs listed out of alphabetical order). It is not alphabetical, as

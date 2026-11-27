@@ -16,8 +16,8 @@ ticks = tonumber(ticks) or 40
 flags = flags or ''
 
 -- Behave like Total War's Lua: string.find/sub/len are replaced by versions that
--- do not work like the standard ones (the originals are kept as *_lua), and
--- os.time does not advance.
+-- do not work like the standard ones (the originals are kept as *_lua),
+-- os.time does not advance, and math.huge does not exist.
 local find, sub, len = string.find, string.sub, string.len
 string.find_lua, string.sub_lua, string.len_lua = find, sub, len
 string.find = function() end
@@ -25,6 +25,7 @@ string.sub = function(_, i, j) return tostring(j or i) end
 string.len = function(s) return s, len(s) end
 local frozenTime = os.time()
 os.time = function() return frozenTime end
+math.huge = nil
 
 local function hasFlag(name)
 	return find(flags, name, 1, true) ~= nil

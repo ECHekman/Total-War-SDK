@@ -1401,7 +1401,8 @@ local function plain(v, depth)
 	if t == 'nil' or t == 'boolean' or t == 'string' then
 		return v
 	elseif t == 'number' then
-		if v ~= v or v == math.huge or v == -math.huge then
+		-- The game's Lua has no math.huge.
+		if v ~= v or v == 1 / 0 or v == -1 / 0 then
 			return tostring(v)
 		end
 		return v

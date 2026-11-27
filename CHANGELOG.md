@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- The **Campaign** view, **Run File / Run Selection in the Game**, hot reload
+  and the event monitor failed in the game with "attempt to perform arithmetic
+  on field 'huge'" whenever a result held a number: the game's Lua has no
+  `math.huge`.
+
 ## 0.1.0
 
 - **Get Started with Total War Modding** walkthrough (Help → Welcome): create a
