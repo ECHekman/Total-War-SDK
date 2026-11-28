@@ -210,11 +210,21 @@ game's `data__`), and the first row with a given key wins.
 Opening a table file in your mod (`pack/db/<table>/<file>`) shows it in the
 same grid, editable. Saving writes the binary table, and the `totalwar-pack` task packs it.
 
-- Double-click a cell (or press Enter or F2) to edit it. Booleans toggle, and
-  numbers are checked against the column type. Reference columns suggest the
-  game's keys and outline unknown ones. Ctrl+click a reference to open the row
-  it points to.
-- **Add row** (with the schema's defaults), **Duplicate**, **Delete** (Del), and
+- Double-click a cell (or press Enter or F2) to edit it, or just start typing
+  to replace its value. Booleans toggle (also with Space), and numbers are
+  checked against the column type. Reference columns suggest the game's keys
+  and outline unknown ones. Ctrl+click a reference to open the row it points to.
+- The keys work as in Excel:
+  - arrows, Ctrl+arrows (to the edge), Home/End and Page Up/Down move, and
+    Shift selects a range;
+  - Tab moves along the row and wraps to the next one;
+  - while editing, Enter saves and moves down, Tab saves and moves right, and
+    Escape cancels;
+  - Ctrl+A selects everything, and Shift+Space selects the row;
+  - Delete empties the selected cells, and Ctrl+- deletes the selected rows;
+  - Ctrl+C and Ctrl+V copy and paste as tab-separated text. One value pasted
+    over a range fills it.
+- **Add row** (with the schema's defaults), **Duplicate**, **Delete** (Ctrl+-), and
   **Import from game…**, which copies rows from the game's tables as your mod
   list has them. Undo, redo, Save and Revert work as usual.
 - The **effect** column says what each row does in the game:

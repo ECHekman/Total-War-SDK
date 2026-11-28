@@ -28,7 +28,7 @@ export function gridHtml(webview: vscode.Webview, extensionUri: vscode.Uri): str
 	<label class="view-only"><input id="onlyOverridden" type="checkbox"> Only rows that override others</label>
 	<button id="add" class="edit-only hidden primary" title="Add a row with the schema's defaults">Add row</button>
 	<button id="duplicate" class="edit-only hidden" title="Copy the selected rows">Duplicate</button>
-	<button id="delete" class="edit-only hidden" title="Delete the selected rows (Del)">Delete</button>
+	<button id="delete" class="edit-only hidden" title="Delete the selected rows (Ctrl+-)">Delete</button>
 	<button id="import" class="edit-only hidden" title="Copy rows from the game's tables (as your mod list has them)">Import from game…</button>
 	<button id="updateSchema" class="hidden">Update DB Schema</button>
 	<span id="info">Loading…</span>

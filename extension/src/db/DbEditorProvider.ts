@@ -6,7 +6,7 @@ import * as vscode from 'vscode';
 import { DbSchema, rpfm } from '../rpfm';
 import { DbGridPanel } from './DbGridPanel';
 import { DbService } from './DbService';
-import { DbEdit, DbTableModel, parseValue } from './dbTableModel';
+import { Cell, DbEdit, DbTableModel, emptyValue, parseValue } from './dbTableModel';
 import { DbField, EffectiveTable, FragmentSource, fragmentEffect, mapRows, RowEffect, sortsAfterGame } from './effective';
 
 /** The columns of a loc file, shown like a DB table. */
@@ -73,6 +73,9 @@ export class DbDocument implements vscode.CustomDocument {
 interface WebviewMessage {
 	type: string;
 	edit?: { type: 'set'; row: number; col: number; value: unknown };
+	/** `setMany`: cells to set from text (paste), or to empty (`clear`). */
+	cells?: { row: number; col: number; value?: unknown }[];
+	clear?: boolean;
 	indices?: number[];
 	after?: number;
 	table?: string;
@@ -180,6 +183,34 @@ export class DbEditorProvider implements vscode.CustomEditorProvider<DbDocument>
 					return;
 				}
 				this.makeEdit(doc, { type: 'set', row: e.row, col: e.col, value, old: model.rows[e.row][e.col] }, `Edit ${field.name}`);
+				return;
+			}
+			case 'setMany': {
+				const cells: { row: number; col: number; value: Cell; old: Cell }[] = [];
+				let skipped = 0;
+				for (const c of msg.cells ?? []) {
+					const field = model.fields[c.col];
+					const row = model.rows[c.row];
+					if (!field || !row || /^Sequence/.test(field.fieldType)) {
+						skipped++;
+						continue;
+					}
+					const value = msg.clear ? emptyValue(field) : parseValue(field, String(c.value ?? ''));
+					if (value === undefined) {
+						skipped++;
+					} else if (value !== row[c.col]) {
+						cells.push({ row: c.row, col: c.col, value, old: row[c.col] });
+					}
+				}
+				if (cells.length) {
+					this.makeEdit(doc, { type: 'sets', cells }, msg.clear ? 'Clear cells' : 'Paste');
+				}
+				if (skipped) {
+					void this.panels.get(doc)?.webview.postMessage({
+						type: 'notice',
+						message: `${skipped} cell(s) skipped: not editable, or not a valid value for the column.`,
+					});
+				}
 				return;
 			}
 			case 'add': {

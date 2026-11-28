@@ -263,6 +263,24 @@ describe('DB editor', () => {
 		assert.equal(JSON.stringify(m.rows), states[0]);
 	});
 
+	it('sets several cells as one undoable edit', () => {
+		const m = new DbTableModel('t', 1, 'g', [key, cost], [['a', 1], ['b', 2]]);
+		const before = JSON.stringify(m.rows);
+		const edit: DbEdit = {
+			type: 'sets',
+			cells: [
+				{ row: 0, col: 1, value: 10, old: 1 },
+				{ row: 1, col: 0, value: 'z', old: 'b' },
+				// The same cell twice: undo must end at the first old value.
+				{ row: 0, col: 1, value: 11, old: 10 },
+			],
+		};
+		m.apply(edit);
+		assert.deepEqual(m.rows, [['a', 11], ['z', 2]]);
+		m.revert(edit);
+		assert.equal(JSON.stringify(m.rows), before);
+	});
+
 	it('parses typed values by column type', () => {
 		const f = (fieldType: string): DbField => ({ name: 'x', fieldType, isKey: false });
 		assert.equal(parseValue(f('I32'), ' 42 '), 42);

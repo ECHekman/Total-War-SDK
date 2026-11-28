@@ -6,6 +6,16 @@
   and the event monitor failed in the game with "attempt to perform arithmetic
   on field 'huge'" whenever a result held a number: the game's Lua has no
   `math.huge`.
+- The DB and loc editors work from the keyboard, with Excel's keys:
+  - arrows, Ctrl+arrows, Home/End, Page Up/Down and Tab move between cells, and
+    Shift extends a range;
+  - typing replaces a value, and Enter or F2 edits it; while editing, Enter
+    saves and moves down, and Tab saves and moves right;
+  - Ctrl+C and Ctrl+V copy and paste ranges as tab-separated text (to and from
+    Excel), and one value pasted over a range fills it.
+- In the DB and loc editors, **Delete** now empties the selected cells. Ctrl+-
+  (or the **Delete** button) deletes rows.
+- Tabbing through a Boolean cell no longer flips it.
 
 ## 0.1.0
 

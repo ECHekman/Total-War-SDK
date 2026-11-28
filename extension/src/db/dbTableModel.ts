@@ -9,7 +9,9 @@ export type Cell = DbValue | undefined;
 export type DbEdit =
 	| { type: 'set'; row: number; col: number; value: Cell; old: Cell }
 	| { type: 'insert'; index: number; rows: Cell[][] }
-	| { type: 'delete'; indices: number[]; rows: Cell[][] };
+	| { type: 'delete'; indices: number[]; rows: Cell[][] }
+	/** Several cells at once (paste, clear): one undo step. */
+	| { type: 'sets'; cells: { row: number; col: number; value: Cell; old: Cell }[] };
 
 export class DbTableModel {
 	constructor(
@@ -24,6 +26,11 @@ export class DbTableModel {
 		switch (edit.type) {
 			case 'set':
 				this.rows[edit.row][edit.col] = edit.value;
+				break;
+			case 'sets':
+				for (const c of edit.cells) {
+					this.rows[c.row][c.col] = c.value;
+				}
 				break;
 			case 'insert':
 				this.rows.splice(edit.index, 0, ...edit.rows.map((r) => [...r]));
@@ -41,6 +48,13 @@ export class DbTableModel {
 		switch (edit.type) {
 			case 'set':
 				this.rows[edit.row][edit.col] = edit.old;
+				break;
+			case 'sets':
+				// Last first, so a cell set twice ends at its first old value.
+				for (let i = edit.cells.length - 1; i >= 0; i--) {
+					const c = edit.cells[i];
+					this.rows[c.row][c.col] = c.old;
+				}
 				break;
 			case 'insert':
 				this.rows.splice(edit.index, edit.rows.length);
