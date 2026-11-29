@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
 
 - The **Campaign** view, **Run File / Run Selection in the Game**, hot reload
   and the event monitor failed in the game with "attempt to perform arithmetic
