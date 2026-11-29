@@ -1,5 +1,9 @@
 # Create a mod project
 
+New to the extension? The
+[quick guide](https://github.com/ECHekman/Total-War-SDK/blob/main/docs/quick-guide/README.md)
+goes from here to a paused game in five minutes, with screenshots.
+
 - **TotalWar: Create Mod Project…** starts a new mod from a small example
   campaign script.
 - **TotalWar: Create Project from Pack…** starts from a mod you have as a

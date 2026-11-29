@@ -7,6 +7,8 @@ against the game, and pack and launch it, all from one extension.
 ## Quick start
 
 You need WARHAMMER III installed through Steam and at least one campaign save.
+The [quick guide](https://github.com/ECHekman/Total-War-SDK/blob/main/docs/quick-guide/README.md)
+walks through the same steps with screenshots.
 
 ### 1. Create a project
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The Marketplace page and the **Create a mod project** step of the walkthrough
+  link to the [quick guide](https://github.com/ECHekman/Total-War-SDK/blob/main/docs/quick-guide/README.md),
+  which shows the first steps with screenshots.
+
 ## 0.1.1
 
 - The **Campaign** view, **Run File / Run Selection in the Game**, hot reload

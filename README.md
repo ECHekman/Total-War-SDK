@@ -3,8 +3,9 @@
 A VS Code extension for making Total War: WARHAMMER III mods: a debugger for
 the game's Lua 5.1 scripts, the game database and DB/loc editors, mod checks,
 Lua IntelliSense and pack tools. User documentation is in
-[extension/README.md](extension/README.md) (the Marketplace page); this file is
-for working on the extension itself.
+[extension/README.md](extension/README.md) (the Marketplace page) and the
+[quick guide](docs/quick-guide/README.md) (first steps, with screenshots); this
+file is for working on the extension itself.
 
 An unofficial community tool, not affiliated with Creative Assembly or SEGA.
 
