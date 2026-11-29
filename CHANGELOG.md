@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.2
 
 - The Marketplace page and the **Create a mod project** step of the walkthrough
   link to the [quick guide](https://github.com/ECHekman/Total-War-SDK/blob/main/docs/quick-guide/README.md),

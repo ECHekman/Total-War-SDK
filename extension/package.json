@@ -1,7 +1,7 @@
 {
 	"name": "total-war-modding-tools",
 	"displayName": "Total War Modding Tools",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"publisher": "Fietspompje",
 	"icon": "images/icon.png",
 	"description": "Make Total War: WARHAMMER III mods in VS Code: Lua debugger, DB and loc table editors, game database browser, mod checks, Lua IntelliSense and pack tools. Unofficial.",
